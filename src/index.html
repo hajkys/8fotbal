@@ -14,15 +14,18 @@
         <select id="mode">
           <option value="ai">Člověk proti počítači</option>
           <option value="two">Dva hráči</option>
+          <option value="cvc">Počítač proti počítači</option>
         </select>
       </label>
       <label class="switch"><input type="checkbox" id="hints"> Nápověda tahů</label>
-      <label id="level-label">Obtížnost <select id="level"></select></label>
+      <label id="level-blue-label" hidden>Modrý <select id="level-blue"></select></label>
+      <label id="level-label"><span id="level-text">Obtížnost</span> <select id="level"></select></label>
     </div>
     <div id="status"></div>
     <canvas id="pitch"></canvas>
     <div class="buttons">
       <button id="new-game" type="button">Nová hra</button>
+      <button id="next-move" type="button" hidden>Další tah</button>
       <button id="undo" type="button">Zpět</button>
       <button id="rules-btn" type="button">Pravidla hry</button>
     </div>

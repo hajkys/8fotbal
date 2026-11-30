@@ -1,6 +1,6 @@
 # Osmisměrný fotbálek
 
-Webová hra v čistém JavaScriptu (bez závislostí a bez build kroku) – papírový fotbálek, kde se míč pohybuje po mřížce v 8 směrech. Hraje se proti počítači (5 úrovní obtížnosti) nebo ve dvou na jednom zařízení.
+Webová hra v čistém JavaScriptu (bez závislostí a bez build kroku) – papírový fotbálek, kde se míč pohybuje po mřížce v 8 směrech. Hraje se proti počítači (5 úrovní obtížnosti), ve dvou na jednom zařízení, nebo se dá sledovat souboj dvou počítačů.
 
 **Hrát online:** https://hajkys.github.io/8fotbal/
 
@@ -9,6 +9,12 @@ Webová hra v čistém JavaScriptu (bez závislostí a bez build kroku) – pap�
 Míč začíná ve středu hřiště a hráči se střídají. V jednom tahu míč přeskočí na sousední bod v jednom z 8 směrů a zanechá za sebou čáru, kterou už nelze použít znovu. Dorazí-li míč do bodu, který už je „navštívený“ (obvod hřiště nebo konec dřívější čáry), hráč táhne znovu – míč se odrazil. Vyhrává ten, kdo dostane míč do soupeřovy brány, nebo koho soupeř zablokuje bez možnosti tahu.
 
 Podrobně: [pravidla](docs/pravidla.md), [tvar hřiště](docs/hriste.md).
+
+## Režimy
+
+- **Člověk proti počítači** – člověk hraje modrého, počítač červeného (obtížnost 1–5).
+- **Dva hráči** – střídají se na jednom zařízení.
+- **Počítač proti počítači** – každý počítač (modrý i červený) má vlastní úroveň 1–5. Hra se krokuje po otočkách tlačítkem **Další tah**: jedno stisknutí odehraje celý tah hráče včetně řetězu odrazů a ve stavovém řádku je vidět, kolik kroků a odrazů měl. **Zpět** vrací celou poslední otočku. Hodí se k analýze hry.
 
 ## Ovládání
 
