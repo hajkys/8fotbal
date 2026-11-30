@@ -2,7 +2,7 @@
 // Režimy: člověk proti počítači (člověk = Hráč 1, modrý, brání dolní bránu),
 // dva hráči na jednom zařízení, nebo počítač proti počítači (po otočkách na povel tlačítka).
 
-import { createGame, playTurn, undoTurn } from './core/game.js';
+import { createGame, undoTurn } from './core/game.js';
 import { createRenderer, PLAYER_COLORS } from './ui/renderer.js';
 import { bindInput, DIRECTION_LABELS } from './ui/input.js';
 import { chooseMove, LEVELS } from './ai/ai.js';
@@ -11,6 +11,7 @@ const HUMAN = 1;
 const AI = 2;
 const AUTO_MOVE_DELAY = 400; // ms – jediný možný tah člověka
 const AI_MOVE_DELAY = 600;   // ms – aby bylo vidět, že počítač „přemýšlí“
+const STEP_PAUSE = 300;      // ms – pauza mezi jednotlivými kroky (odrazy) v režimu počítač proti počítači
 
 const canvas = document.getElementById('pitch');
 const statusEl = document.getElementById('status');
@@ -53,7 +54,8 @@ let hover = null;
 let note = '';
 let autoEnabled = true;   // po „Zpět“ se vypne, jinak by hra krok hned zopakovala
 let timer = null;         // automatický tah člověka / tah počítače
-let busy = false;         // počítá se otočka v režimu počítač proti počítači
+let busy = false;         // odehrává se otočka v režimu počítač proti počítači
+let progress = '';        // průběh právě odehrávané otočky (kroky, odrazy)
 
 const isAiTurn = () => mode === 'ai' && game.state.winner === null && game.state.currentPlayer === AI;
 // při otevřených pravidlech a v režimu počítač proti počítači se tahy z myši ani klávesnice neprovádějí
@@ -124,7 +126,7 @@ function update() {
   statusEl.style.color = PLAYER_COLORS[state.currentPlayer];
   if (mode === 'cvc') {
     statusEl.textContent = busy
-      ? `${computerName(state.currentPlayer)} přemýšlí…`
+      ? `${computerName(state.currentPlayer)} ${progress ? `táhne (${progress})` : 'přemýšlí'}…`
       : `${note}Na tahu: ${playerName(state.currentPlayer)} – stiskni „Další tah“`;
     return;
   }
@@ -148,24 +150,34 @@ function aiStep() {
 }
 
 /** Počítač proti počítači: jedno stisknutí odehraje celou otočku hráče na tahu. */
-function nextTurn() {
+async function nextTurn() {
   if (mode !== 'cvc' || busy || game.state.winner !== null) return;
   const g = game;
+  const player = g.state.currentPlayer;
+  const steps = [];
   busy = true;
+  progress = '';
   update();
   // krátká prodleva, aby se stihl vykreslit stav „přemýšlí“ před (synchronním) výpočtem
-  setTimeout(() => {
-    if (g !== game) return; // mezitím začala nová hra
-    const player = g.state.currentPlayer;
-    const steps = playTurn(g, (s) => chooseMove(s, levels[s.currentPlayer]));
+  await sleep(30);
+  while (g === game && g.state.winner === null && g.state.currentPlayer === player) {
+    steps.push(g.play(chooseMove(g.state, levels[player])));
     const bounces = steps.filter((s) => s.bounced).length;
-    busy = false;
-    hover = null;
-    note = `${colorName(player)} (úroveň ${levels[player]}): ${steps.length} ${stepWord(steps.length)}`
-      + `${bounces ? `, odrazů: ${bounces}` : ''}. `;
+    progress = `kroků: ${steps.length}${bounces ? `, odrazů: ${bounces}` : ''}`;
     update();
-  }, 30);
+    // jednotlivé kroky (odrazy) se prokládají pauzou, aby šly sledovat
+    if (g.state.winner === null && g.state.currentPlayer === player) await sleep(STEP_PAUSE);
+  }
+  if (g !== game) return; // mezitím začala nová hra
+  const bounces = steps.filter((s) => s.bounced).length;
+  busy = false;
+  hover = null;
+  note = `${colorName(player)} (úroveň ${levels[player]}): ${steps.length} ${stepWord(steps.length)}`
+    + `${bounces ? `, odrazů: ${bounces}` : ''}. `;
+  update();
 }
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 const stepWord = (n) => (n === 1 ? 'krok' : n >= 2 && n <= 4 ? 'kroky' : 'kroků');
 
