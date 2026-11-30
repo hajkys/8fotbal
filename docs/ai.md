@@ -87,6 +87,10 @@ Transpoziční tabulka (cache pozic) zatím není implementovaná – je to mož
 - **Náhoda:** shodně ohodnocené kroky se vybírají náhodně, aby hra neopakovala stejné partie.
 - **Strany:** člověk hraje vždy Hráče 1 (modrý, brání dolní bránu, útočí nahoru), počítač Hráče 2 (červený, brání horní bránu). Před hrou si člověk vybírá jen úroveň obtížnosti; začínající hráč se určí losem.
 
+## Režim počítač proti počítači
+
+Oba hráči jsou počítače, každý s vlastní úrovní (`levels[1]` modrý, `levels[2]` červený). Nic se neděje samo: jedno stisknutí tlačítka „Další tah“ odehraje celou otočku – opakovaně volá `chooseMove` pro hráče na tahu, dokud se tah nepředá soupeři (odrazy ho nechávají na tahu) nebo nepadne gól či zablokování. Mezi jednotlivými kroky (odrazy) je pauza 300 ms (`STEP_PAUSE` v `main.js`) a hřiště se po každém kroku překreslí, takže řetěz odrazů jde sledovat; ve stavovém řádku je průběžně vidět počet kroků a odrazů. Stejnou logiku bez pauz nabízí `playTurn(game, choose)` v `core/game.js` (používají ho testy). „Zpět“ použije `undoTurn`, který vrátí celou poslední otočku (všechny po sobě jdoucí kroky téhož hráče). Výpočet běží synchronně v hlavním vlákně; u úrovně Expert a dlouhého řetězu odrazů to může trvat několik sekund.
+
 ## Testování AI
 
 Testy jsou v `tests/ai.test.js`: AI nikdy nevybere nelegální krok ani nezmění stav; dá gól, když ho má na dosah; nedá vlastní gól, když existuje alternativa; dohraje celou partii; Střední poráží náhodného hráče; Těžká poráží Začátečníka.
