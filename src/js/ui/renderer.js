@@ -4,6 +4,9 @@ import { WIDTH, HEIGHT, GOAL_LEFT, GOAL_RIGHT } from '../core/board.js';
 
 export const PLAYER_COLORS = { 1: '#4aa3ff', 2: '#ff6464' };
 
+// plocha branek – tmavší než barvy čar tahů, aby čáry v bráně nesplývaly s jejím vyplněním
+const GOAL_COLORS = { 1: '#2a5e8c', 2: '#8c3c38' };
+
 const PITCH_GREEN = '#256428';    // jednobarevná tráva (původní #2e7d32 o 20 % tmavší)
 const MIDFIELD_LINE = '#3d453e';  // středová čára a kruh – tmavě šedá
 
@@ -61,10 +64,8 @@ export function createRenderer(canvas) {
     ctx.lineWidth = 3;
     // horní brána brání Hráč 2 (červený), dolní Hráč 1 (modrý)
     for (const [yLine, yBack, owner] of [[0, -1, 2], [HEIGHT, HEIGHT + 1, 1]]) {
-      ctx.fillStyle = PLAYER_COLORS[owner];
-      ctx.globalAlpha = 0.9;
+      ctx.fillStyle = GOAL_COLORS[owner];
       ctx.fillRect(px(GOAL_LEFT), Math.min(py(yLine), py(yBack)), (GOAL_RIGHT - GOAL_LEFT) * CELL, CELL);
-      ctx.globalAlpha = 1;
       ctx.beginPath();
       ctx.moveTo(px(GOAL_LEFT), py(yLine));
       ctx.lineTo(px(GOAL_LEFT), py(yBack));
